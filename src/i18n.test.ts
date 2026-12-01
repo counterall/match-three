@@ -104,10 +104,14 @@ describe('detectLanguage', () => {
 
 describe('index.html head script (language before first paint)', () => {
   const source = html.match(/<script>([\s\S]*?)<\/script>/)![1];
-  function run(saved: unknown, languages: string[], language = languages[0]) {
-    const root = { dataset: {} as Record<string, string>, lang: '' };
-    const storage = { getItem: () => (saved === undefined ? null : JSON.stringify(saved)) };
-    new Function('document', 'localStorage', 'navigator', source)({ documentElement: root }, storage, { languages, language });
+  // `dark`: what (prefers-color-scheme: dark) matches; undefined = no matchMedia.
+  function run(saved: unknown, languages: string[], language = languages[0], dark: boolean | undefined = false) {
+    const root = { dataset: {} as Record<string, string>, lang: '', themeColor: '' };
+    const meta = { setAttribute: (_: string, v: string) => (root.themeColor = v) };
+    const doc = { documentElement: root, querySelector: () => meta };
+    const storage = { getItem: () => (saved === undefined ? null : typeof saved === 'string' ? saved : JSON.stringify(saved)) };
+    const matchMedia = dark === undefined ? undefined : (q: string) => ({ matches: q === '(prefers-color-scheme: dark)' && dark });
+    new Function('document', 'localStorage', 'navigator', 'matchMedia', source)(doc, storage, { languages, language }, matchMedia);
     return root;
   }
 
@@ -131,18 +135,35 @@ describe('index.html head script (language before first paint)', () => {
   });
 
   it('still applies a valid saved theme', () => {
-    for (const { id } of THEMES) expect(run({ theme: id }, ['en']).dataset.theme).toBe(id);
-  });
-
-  it('accepts exactly the themes in THEMES', () => {
-    const accepted = [...source.matchAll(/s\.theme === '([\w-]+)'/g)].map((m) => m[1]);
-    expect(accepted.sort()).toEqual(THEMES.map((th) => th.id).sort());
-  });
-
-  it('ignores a saved theme that no longer exists (e.g. the removed Dark)', () => {
-    for (const theme of ['dark', 'minimal', 'rainbow', 42]) {
-      expect(run({ theme }, ['en']).dataset.theme, String(theme)).toBeUndefined();
+    for (const { id } of THEMES) {
+      expect(run({ theme: id }, ['en']).dataset.theme).toBe(id);
+      expect(run({ theme: id }, ['en'], 'en', true).dataset.theme).toBe(id);
     }
+  });
+
+  it('knows exactly the themes in THEMES, with their status-bar colours', () => {
+    const map = source.match(/var COLORS = (\{[^}]*\})/)?.[1] ?? '';
+    expect(JSON.parse(map.replace(/'/g, '"').replace(/(\w+):/g, '"$1":'))).toEqual(
+      Object.fromEntries(THEMES.map((th) => [th.id, th.color])),
+    );
+  });
+
+  it('resolves Auto, no saved theme or a removed one (e.g. Dark) from the system scheme', () => {
+    for (const theme of ['auto', undefined, 'dark', 'minimal', 'rainbow', 42, 'toString', '__proto__']) {
+      expect(run({ theme }, ['en'], 'en', true).dataset.theme, String(theme)).toBe('midnight');
+      expect(run({ theme }, ['en'], 'en', false).dataset.theme, String(theme)).toBe('daylight');
+    }
+    expect(run(undefined, ['en'], 'en', true).dataset.theme).toBe('midnight');
+    expect(run('garbage', ['en'], 'en', false).dataset.theme).toBe('daylight');
+  });
+
+  it('falls back to Daylight when matchMedia is missing', () => {
+    expect(run({ theme: 'auto' }, ['en'], 'en', undefined).dataset.theme).toBe('daylight');
+  });
+
+  it('sets the status-bar colour of the theme it picks', () => {
+    expect(run({ theme: 'auto' }, ['en'], 'en', true).themeColor).toBe(THEMES.find((th) => th.id === 'midnight')!.color);
+    expect(run({ theme: 'pastel' }, ['en'], 'en', true).themeColor).toBe(THEMES.find((th) => th.id === 'pastel')!.color);
   });
 
   it('pairs the pending flag with a rule that hides the body', () => {

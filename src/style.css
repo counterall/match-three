@@ -26,6 +26,9 @@
   --gem-fill-opacity: 0.5;
   --gem-shade: 0.85; /* 3D layers: diagonal light/shadow and gloss */
   --gem-gloss: 0.85;
+  /* Gem edge: the outline is the gem colour with --gem-outline-mix of this mixed in. */
+  --gem-outline: #000000;
+  --gem-outline-mix: 0%;
   --float-text: #fff;
   --toast-bg: rgba(7, 4, 26, 0.75);
 
@@ -83,6 +86,8 @@
   --gem-fill-opacity: 0.92;
   --gem-shade: 0.6;
   --gem-gloss: 0.95;
+  --gem-outline: #000000;
+  --gem-outline-mix: 0%;
   --float-text: #4a3f6b;
   --toast-bg: rgba(255, 255, 255, 0.92);
 
@@ -114,6 +119,124 @@
   --callout-4: #e46aa8;
   --callout-word: 0%;
   --callout-tint: 18%;
+  --callout-border: 2px;
+  --beam-core: rgba(255, 255, 255, 0.95);
+}
+
+/* Midnight (issue #42): a calm night theme. Muted gems, faint glow on selected and
+   popping gems only (--glow 0.12), soft text instead of pure white. */
+[data-theme='midnight'] {
+  color-scheme: dark;
+  --bg: #10141f;
+  --bg-glow-1: rgba(122, 162, 247, 0.05);
+  --bg-glow-2: rgba(228, 139, 176, 0.04);
+  --panel: rgba(24, 32, 51, 0.8);
+  --panel-solid: #182033;
+  --line: rgba(140, 160, 200, 0.25);
+  --text: #cdd5e4;
+  --muted: #8590a8;
+  --accent: #7aa2f7;
+  --accent-2: #e48bb0;
+  --board-bg: rgba(22, 28, 43, 0.92);
+  --grid-line: rgba(140, 160, 200, 0.08);
+  --board-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --glow: 0.12;
+  --highlight: #cdd5e4;
+  --gem-fill-opacity: 0.8;
+  --gem-shade: 0.7;
+  --gem-gloss: 0.5;
+  --gem-outline: #000000;
+  --gem-outline-mix: 0%;
+  --float-text: #cdd5e4;
+  --toast-bg: rgba(24, 32, 51, 0.88);
+
+  --gem-0: #d77a9e;
+  --gem-1: #6aaed6;
+  --gem-2: #6fbf7f;
+  --gem-3: #d9b95c;
+  --gem-4: #d98c5f;
+  --gem-5: #9d86d9;
+  --gem-6: #d4646f;
+
+  --bomb-body: #232c42;
+  --bomb-rim: #7aa2f7;
+  --bomb-cap: #8590a8;
+  --bomb-fuse: #b89a6a;
+  --bomb-fuse-band: #6b5232;
+  --bomb-face: #cdd5e4;
+  --bomb-eye: #d4646f;
+  --bomb-mouth: #e48bb0;
+  --blast-core: rgba(205, 213, 228, 0.8);
+  --blast-edge: rgba(217, 140, 95, 0.45);
+  --line-badge-bg: #10141f;
+  --line-badge-fg: #cdd5e4;
+  --streak: #d9a25c;
+  /* The word takes the tier colour, on a faintly tinted pill. */
+  --callout-1: var(--gem-1);
+  --callout-2: var(--gem-3);
+  --callout-3: var(--gem-4);
+  --callout-4: var(--gem-0);
+  --callout-word: 100%;
+  --callout-tint: 10%;
+  --callout-border: 1.5px;
+  --beam-core: rgba(205, 213, 228, 0.85);
+}
+
+/* Daylight (issue #42): crisp and bright for daytime; gems get a darker edge
+   (--gem-outline-mix) so they read in sunlight. */
+[data-theme='daylight'] {
+  color-scheme: light;
+  --bg: #eef1f6;
+  --bg-glow-1: rgba(47, 111, 222, 0.06);
+  --bg-glow-2: rgba(212, 63, 141, 0.05);
+  --panel: rgba(255, 255, 255, 0.9);
+  --panel-solid: #ffffff;
+  --line: rgba(30, 40, 70, 0.15);
+  --text: #1d2333;
+  --muted: #5b6478;
+  --accent: #2f6fde;
+  --accent-2: #d43f8d;
+  --board-bg: #ffffff;
+  --grid-line: rgba(30, 40, 70, 0.06);
+  --board-shadow: 0 6px 20px rgba(30, 40, 70, 0.12);
+  --glow: 0;
+  --highlight: #2f6fde;
+  --gem-fill-opacity: 0.95;
+  --gem-shade: 0.55;
+  --gem-gloss: 0.9;
+  --gem-outline: #1d2333;
+  --gem-outline-mix: 35%;
+  --float-text: #1d2333;
+  --toast-bg: rgba(255, 255, 255, 0.95);
+
+  --gem-0: #d6338a;
+  --gem-1: #1f8ad6;
+  --gem-2: #22a356;
+  --gem-3: #f0b400;
+  --gem-4: #f06d1a;
+  --gem-5: #7d4fd6;
+  --gem-6: #e0303f;
+
+  --bomb-body: #1d2333;
+  --bomb-rim: #1d2333;
+  --bomb-cap: #a9b0c0;
+  --bomb-fuse: #c9a46a;
+  --bomb-fuse-band: #7a5a2e;
+  --bomb-face: #ffffff;
+  --bomb-eye: #e0303f;
+  --bomb-mouth: #d43f8d;
+  --blast-core: rgba(255, 255, 255, 0.95);
+  --blast-edge: rgba(240, 109, 26, 0.5);
+  --line-badge-bg: #ffffff;
+  --line-badge-fg: #1d2333;
+  --streak: #b85509; /* text on white: kept above 4.5:1 */
+  /* As Pastel: ink word for contrast, tier colour on the border and tint. */
+  --callout-1: #1f8ad6;
+  --callout-2: #22a356;
+  --callout-3: #f06d1a;
+  --callout-4: #d6338a;
+  --callout-word: 0%;
+  --callout-tint: 14%;
   --callout-border: 2px;
   --beam-core: rgba(255, 255, 255, 0.95);
 }
@@ -355,7 +478,7 @@ body {
 .gem-body {
   fill: var(--fc);
   fill-opacity: var(--gem-fill-opacity);
-  stroke: var(--c);
+  stroke: color-mix(in srgb, var(--c), var(--gem-outline) var(--gem-outline-mix));
   stroke-width: 6;
   stroke-linejoin: round;
 }
@@ -1076,9 +1199,10 @@ button:disabled {
 }
 
 /* ---- Theme picker ---- */
+/* Five cards (four themes + Auto): three to a row. */
 .theme-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -1127,6 +1251,23 @@ button:disabled {
   border-radius: 8px;
   background: var(--board-bg);
   border: 1px solid var(--line);
+}
+
+/* Auto (issue #42): the day half and the night half, each in its own theme. */
+.auto-preview {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.auto-half {
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  background:
+    linear-gradient(var(--board-bg), var(--board-bg)),
+    var(--bg);
 }
 
 .mini-gem {
@@ -1249,6 +1390,13 @@ button:disabled {
   .controls .icon-btn {
     flex: 0 1 56px;
     padding: 10px 0;
+  }
+}
+
+/* Theme names like "Midnight" don't fit three cards to a row on narrower phones. */
+@media (max-width: 380px) {
+  .theme-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

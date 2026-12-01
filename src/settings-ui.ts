@@ -5,11 +5,12 @@ import { gemSvg } from './gems';
 import { LANGUAGES, applyLanguage, isLanguage, t, type Language } from './i18n';
 import {
   GEM_STYLES,
-  THEMES,
+  AUTO_THEMES,
+  THEME_CHOICES,
   TIME_LIMITS,
   applyTheme,
   isGemStyle,
-  isThemeId,
+  isThemeSetting,
   isTimeLimit,
   loadSettings,
   saveSettings,
@@ -19,6 +20,21 @@ import {
 } from './settings';
 
 const PREVIEW_TYPES = [0, 1, 2, 5];
+
+const miniGems = (types: readonly number[], style: GemStyleId): string =>
+  types.map((type) => `<span class="mini-gem" data-type="${type}">${gemSvg(type, style)}</span>`).join('');
+
+/**
+ * A theme card's preview. Auto (issue #42) shows its two themes side by side: the
+ * day half on the left, the night half on the right, each with its own tokens.
+ */
+export function themePreview(id: string, style: GemStyleId): string {
+  if (id !== 'auto') return `<span class="theme-preview">${miniGems(PREVIEW_TYPES, style)}</span>`;
+  return `<span class="theme-preview auto-preview">
+          <span class="auto-half" data-theme="${AUTO_THEMES.light}">${miniGems([PREVIEW_TYPES[0], PREVIEW_TYPES[2]], style)}</span>
+          <span class="auto-half" data-theme="${AUTO_THEMES.dark}">${miniGems([PREVIEW_TYPES[1], PREVIEW_TYPES[3]], style)}</span>
+        </span>`;
+}
 
 export interface SettingsHooks {
   /** The dialog opened (true) or closed (false). */
@@ -50,13 +66,12 @@ export function initSettings(hooks: SettingsHooks = {}): Readonly<Settings> {
   const languageGroup = dialog.querySelector<HTMLDivElement>('#language-options')!;
   const diagonalGroup = dialog.querySelector<HTMLDivElement>('#diagonal-options')!;
 
-  themeGrid.innerHTML = THEMES.map(
+  // The Auto card has no theme of its own: its frame follows the active theme.
+  themeGrid.innerHTML = THEME_CHOICES.map(
     (th) => `
-      <label class="theme-option" data-theme="${th.id}">
+      <label class="theme-option${th.id === 'auto' ? ' theme-option-auto' : ''}"${th.id === 'auto' ? '' : ` data-theme="${th.id}"`}>
         <input type="radio" name="theme" value="${th.id}" ${th.id === settings.theme ? 'checked' : ''} />
-        <span class="theme-preview">
-          ${PREVIEW_TYPES.map((type) => `<span class="mini-gem" data-type="${type}">${gemSvg(type, settings.gemStyle)}</span>`).join('')}
-        </span>
+        ${themePreview(th.id, settings.gemStyle)}
         <span class="theme-name" data-i18n="${th.labelKey}">${t(lang, th.labelKey)}</span>
       </label>`,
   ).join('');
@@ -98,7 +113,7 @@ export function initSettings(hooks: SettingsHooks = {}): Readonly<Settings> {
 
   themeGrid.addEventListener('change', (e) => {
     const value = (e.target as HTMLInputElement).value;
-    if (!isThemeId(value)) return;
+    if (!isThemeSetting(value)) return;
     settings.theme = value;
     applyTheme(value);
     saveSettings(settings);

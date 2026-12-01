@@ -5,7 +5,11 @@ import html from '../public/previews/bomb.html?raw';
 import css from './style.css?raw';
 import { GEM_TYPES } from './board';
 import { gemSvg } from './gems';
-import { THEMES } from './settings';
+
+// The page shows the themes that existed when it was made (issue #26). Themes added
+// later (Midnight and Daylight, issue #42) are left out on purpose: the page is a
+// record of that design review, and the bomb has since become a badge (issue #32).
+const THEMES = [{ id: 'neon' }, { id: 'pastel' }] as const;
 
 const tokenBlock = (src: string, theme: string): string =>
   src.match(new RegExp(`\\[data-theme='${theme}'\\]\\s*\\{([^}]*)\\}`))?.[1] ?? '';
