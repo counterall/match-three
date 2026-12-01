@@ -45,7 +45,7 @@ describe('time limit setting', () => {
   });
 
   it('parses theme and time limit independently', () => {
-    expect(parseSettings('{"theme":"rainbow","timeLimit":10}')).toMatchObject({ theme: 'neon', timeLimit: 10 });
+    expect(parseSettings('{"theme":"rainbow","timeLimit":10}')).toMatchObject({ theme: 'auto', timeLimit: 10 });
     expect(parseSettings('{"theme":"pastel","timeLimit":7}')).toMatchObject({ theme: 'pastel', timeLimit: 3 });
   });
 });
@@ -69,7 +69,7 @@ describe('language setting', () => {
 
   it('keeps older saved settings working, and parses language independently', () => {
     expect(parseSettings('{"theme":"pastel","timeLimit":5}', 'zh-CN')).toEqual({ theme: 'pastel', timeLimit: 5, language: 'zh-CN', gemStyle: 'shapes', diagonal: false });
-    expect(parseSettings('{"theme":"rainbow","language":"zh-CN"}')).toEqual({ theme: 'neon', timeLimit: 3, language: 'zh-CN', gemStyle: 'shapes', diagonal: false });
+    expect(parseSettings('{"theme":"rainbow","language":"zh-CN"}')).toEqual({ theme: 'auto', timeLimit: 3, language: 'zh-CN', gemStyle: 'shapes', diagonal: false });
   });
 });
 
@@ -93,6 +93,6 @@ describe('gem style setting', () => {
 
   it('keeps older saved settings working, and parses gem style independently', () => {
     expect(parseSettings('{"theme":"pastel","timeLimit":10,"language":"zh-CN"}').gemStyle).toBe('shapes');
-    expect(parseSettings('{"theme":"rainbow","gemStyle":"animals"}')).toMatchObject({ theme: 'neon', gemStyle: 'animals' });
+    expect(parseSettings('{"theme":"rainbow","gemStyle":"animals"}')).toMatchObject({ theme: 'auto', gemStyle: 'animals' });
   });
 });
